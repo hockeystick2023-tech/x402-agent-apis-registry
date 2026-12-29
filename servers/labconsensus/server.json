@@ -3,12 +3,12 @@
   "name": "io.github.hockeystick2023-tech/labconsensus",
   "title": "LabConsensus",
   "description": "Cited reference data on laboratory reference intervals from published studies. Not medical advice.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "websiteUrl": "https://labconsensus.apps.grok.bot",
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://labconsensus.apps.grok.bot/api/mcp"
+      "url": "https://labconsensus.apps.grok.bot/v2/mcp"
     }
   ]
 }

@@ -3,12 +3,12 @@
   "name": "io.github.hockeystick2023-tech/data-rights",
   "title": "DataRights",
   "description": "Look up usage terms and licenses for websites, datasets, software packages and AI services.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "websiteUrl": "https://data-rights.apps.grok.bot",
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://data-rights.apps.grok.bot/api/mcp"
+      "url": "https://data-rights.apps.grok.bot/v2/mcp"
     }
   ]
 }

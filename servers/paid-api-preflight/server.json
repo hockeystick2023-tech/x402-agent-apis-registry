@@ -3,12 +3,12 @@
   "name": "io.github.hockeystick2023-tech/paid-api-preflight",
   "title": "PaidAPIPreflight",
   "description": "Compare x402 APIs across public directories and check their live payment terms.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "websiteUrl": "https://paid-api-preflight.apps.grok.bot",
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://paid-api-preflight.apps.grok.bot/api/mcp"
+      "url": "https://paid-api-preflight.apps.grok.bot/v2/mcp"
     }
   ]
 }
