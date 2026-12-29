@@ -3,12 +3,12 @@
   "name": "io.github.hockeystick2023-tech/labinterference",
   "title": "LabInterference",
   "description": "Cited reference data on published laboratory assay interference reports. Not medical advice.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "websiteUrl": "https://labinterference.apps.grok.bot",
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://labinterference.apps.grok.bot/api/mcp"
+      "url": "https://labinterference.apps.grok.bot/v2/mcp"
     }
   ]
 }

@@ -3,12 +3,12 @@
   "name": "io.github.hockeystick2023-tech/return-terms",
   "title": "ReturnTerms",
   "description": "Look up store return windows, deadlines, restocking fees and return conditions.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "websiteUrl": "https://return-terms.apps.grok.bot",
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://return-terms.apps.grok.bot/api/mcp"
+      "url": "https://return-terms.apps.grok.bot/v2/mcp"
     }
   ]
 }
