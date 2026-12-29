@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.hockeystick2023-tech/cited-fact-check",
+  "title": "CitedFactCheck",
+  "description": "Check factual claims against multiple sources and return dated, linked citations.",
+  "version": "1.0.0",
+  "websiteUrl": "https://cited-fact-check.apps.grok.bot",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://cited-fact-check.apps.grok.bot/api/mcp"
+    }
+  ]
+}

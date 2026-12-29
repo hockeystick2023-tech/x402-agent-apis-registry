@@ -1,0 +1,136 @@
+name: Publish to MCP Registry
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: publish-mcp-registry
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.48
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          archive="mcp-publisher_${os}_${arch}.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+
+          cd "$RUNNER_TEMP"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - name: Authenticate to MCP Registry
+        run: '"$RUNNER_TEMP/mcp-publisher" login github-oidc'
+
+      - name: Publish servers to MCP Registry
+        shell: bash
+        run: |
+          set -u
+          set +e
+          publisher="$RUNNER_TEMP/mcp-publisher"
+          results="$RUNNER_TEMP/publish-results.tsv"
+          : > "$results"
+          failed=0
+          login_time=$SECONDS
+
+          for manifest in servers/*/server.json; do
+            [ -f "$manifest" ] || continue
+            name="$(jq -r '.name // empty' "$manifest" 2>/dev/null)"
+            version="$(jq -r '.version // empty' "$manifest" 2>/dev/null)"
+            label="${name:-$manifest}"
+            echo "::group::$label $version"
+
+            if [ -z "$name" ] || [ -z "$version" ]; then
+              status="failed: manifest is missing a name or version"
+              failed=1
+            else
+              enc_name="$(jq -rn --arg v "$name" '$v | @uri')"
+              enc_version="$(jq -rn --arg v "$version" '$v | @uri')"
+              existing="$RUNNER_TEMP/existing.json"
+              code="$(curl --silent --show-error --retry 3 --max-time 30 \
+                --output "$existing" --write-out '%{http_code}' \
+                "https://registry.modelcontextprotocol.io/v0.1/servers/$enc_name/versions/$enc_version")"
+
+              if [ "$code" = "200" ]; then
+                if jq -e --slurpfile local "$manifest" '
+                  . as $r |
+                  ($r._meta["io.modelcontextprotocol.registry/official"].status == "active") and
+                  ($r.server.description == $local[0].description) and
+                  ($r.server.remotes == $local[0].remotes) and
+                  (($r.server.title // null) == ($local[0].title // null)) and
+                  (($r.server.websiteUrl // null) == ($local[0].websiteUrl // null))
+                ' "$existing" >/dev/null 2>&1; then
+                  status="skipped: this version is already published"
+                else
+                  status="failed: this version already exists but differs or is not active; not republished"
+                  failed=1
+                fi
+              elif [ "$code" = "404" ]; then
+                status=""
+                if [ $((SECONDS - login_time)) -ge 180 ]; then
+                  if "$publisher" login github-oidc; then
+                    login_time=$SECONDS
+                  else
+                    status="failed: could not refresh authentication"
+                    failed=1
+                  fi
+                fi
+                if [ -z "$status" ]; then
+                  if "$publisher" publish --retry-timeout 0 "$manifest"; then
+                    status="published"
+                  else
+                    status="failed: publish error; see log"
+                    failed=1
+                  fi
+                fi
+              else
+                status="failed: registry lookup returned HTTP $code; not published"
+                failed=1
+              fi
+            fi
+            echo "$label $version: $status"
+            printf '%s\t%s\t%s\n' "$label" "$version" "$status" >> "$results"
+            echo "::endgroup::"
+          done
+
+          echo "Publishing results:"
+          cat "$results"
+          {
+            echo "| Server | Version | Result |"
+            echo "| --- | --- | --- |"
+            awk -F '\t' '{ printf "| %s | %s | %s |\n", $1, $2, $3 }' "$results"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          exit "$failed"

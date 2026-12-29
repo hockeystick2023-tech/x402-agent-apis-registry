@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.hockeystick2023-tech/preopconsensus",
+  "title": "PreOpConsensus",
+  "description": "Cited reference data on research about perioperative medication classes. Not medical advice.",
+  "version": "1.0.0",
+  "websiteUrl": "https://preopconsensus.apps.grok.bot",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://preopconsensus.apps.grok.bot/api/mcp"
+    }
+  ]
+}

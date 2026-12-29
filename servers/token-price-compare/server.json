@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.hockeystick2023-tech/token-price-compare",
+  "title": "TokenPriceCompare",
+  "description": "Compare on-chain token prices, slippage, liquidity and oracle prices across trading pools.",
+  "version": "1.0.0",
+  "websiteUrl": "https://token-price-compare.apps.grok.bot",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://token-price-compare.apps.grok.bot/api/mcp"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.hockeystick2023-tech/return-terms",
+  "title": "ReturnTerms",
+  "description": "Look up store return windows, deadlines, restocking fees and return conditions.",
+  "version": "1.0.0",
+  "websiteUrl": "https://return-terms.apps.grok.bot",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://return-terms.apps.grok.bot/api/mcp"
+    }
+  ]
+}
